@@ -1,0 +1,9 @@
+---
+id: transfer-time
+group: Networking
+title: Download time
+desc: How long does a file take to transfer at a given link speed?
+inputs: size = File size (MB) = 700 | speed = Link speed (Mbps) = 100
+outputs: Time (seconds) = size*8/speed | Time (minutes) = size*8/speed/60
+---
+<p>File sizes are in bytes but link speeds are in bits per second, so multiply the size by 8. Real transfers are slower because of protocol overhead.</p>

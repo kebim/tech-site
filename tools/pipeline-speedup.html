@@ -1,0 +1,9 @@
+---
+id: pipeline-speedup
+group: Computer architecture
+title: Pipeline speedup
+desc: Ideal speedup equals the number of stages; stalls reduce it.
+inputs: stages = Pipeline stages = 5 | stall = Stall cycles per instruction = 0.4
+outputs: CPI with stalls = 1+stall | Speedup over unpipelined = stages/(1+stall) | Efficiency (%) = 100/(1+stall)
+---
+<p>Hazards force stalls. Forwarding and branch prediction lower the stall count and move the speedup closer to the ideal.</p>

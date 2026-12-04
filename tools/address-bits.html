@@ -1,0 +1,9 @@
+---
+id: address-bits
+group: Computer architecture
+title: Memory size from address bits
+desc: How many locations can n address lines select?
+inputs: bits = Address bits = 16 | word = Bytes per location = 1
+outputs: Number of locations = 2^bits | Memory size (KB) = (2^bits)*word/1024 | Memory size (MB) = (2^bits)*word/1048576
+---
+<p>Each extra address bit doubles the memory: 10 bits give 1 K locations, 20 bits give 1 M and 32 bits give 4 G.</p>

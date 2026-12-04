@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Tool writer | Learn / Tech</title>
+<link rel="stylesheet" href="style.css"><script src="sim.js"></script><script src="builder.js"></script><script src="custom-tools.js"></script><script src="extra-tools.js"></script><script src="content.js"></script></head><body>
+<header class="mast"><a class="brand" href="index.html"><span>LEARN<i>/</i><b>TECH</b></span></a><span class="eyebrow" style="margin-left:auto">Tool writer</span></header>
+<main class="wrap" style="max-width:62rem;padding-top:1.5rem;padding-bottom:3rem"><h1>Tool writer</h1>
+<p class="d">Design a tool, test it in the live preview, then download the file and upload it to the <code>tools</code> folder of your repository. A <b>calculator</b> needs no code: just formulas.</p>
+<div class="g"><div><label for="w-ty">Tool type</label><select id="w-ty"><option value="calculator">Calculator (formulas, no code)</option><option value="custom">Custom tool (HTML + JavaScript)</option></select></div>
+<div><label for="w-gr">Menu group</label><select id="w-gr"></select></div><div hidden><label for="w-gn">New group name</label><input id="w-gn"></div></div>
+<div class="g"><div><label for="w-ti">Title</label><input id="w-ti" autocomplete="off"></div><div><label for="w-id">ID (letters, numbers, hyphens)</label><input id="w-id" autocomplete="off"></div><div><label for="w-ps">Position</label><select id="w-ps"></select></div></div>
+<label for="w-ds">One-line description</label><input id="w-ds" style="font-family:system-ui">
+<div id="w-cal"><h3>Inputs</h3><p class="d">One per line:  <code>name = Label = default value</code></p><textarea id="w-in" rows="3" placeholder="V = Voltage (V) = 12&#10;R = Resistance (ohm) = 100"></textarea>
+<h3>Outputs</h3><p class="d">One per line:  <code>Label = formula</code>. Use + - * / % ( ) and ^ for power, plus sqrt, pow, log, abs, floor, round, min, max, PI.</p><textarea id="w-ou" rows="3" placeholder="Current (A) = V/R&#10;Power (W) = V*V/R"></textarea>
+<label for="w-nt">Notes shown under the calculator (HTML, optional)</label><textarea id="w-nt" rows="3"></textarea></div>
+<div id="w-cus" hidden><h3>HTML</h3><textarea id="w-ht" rows="6" placeholder='&lt;input id="x"&gt; &lt;div id="y"&gt;&lt;/div&gt;'></textarea><h3>JavaScript (optional)</h3><p class="d">Use <code>$("id")</code> to find an element. Example: <code>$("x").addEventListener("input",()=&gt;{$("y").textContent=$("x").value})</code></p><textarea id="w-js" rows="6"></textarea><label><input type="checkbox" id="w-wd" style="width:auto"> Wide layout</label></div>
+<p><button type="button" class="go alt" id="w-ex">Load example</button></p>
+<p class="err" id="w-er"></p><p><button class="go" id="w-dl">Download file</button> <button class="go alt" id="w-cp">Copy text</button> <span class="d" id="w-fn"></span></p>
+<h2>Live preview</h2><div class="tool" id="w-pv"></div></main>
+<script>
+const W=id=>document.getElementById("w-"+id);
+W("gr").innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join("")+'<option value="__new">New group...</option>';
+function pos(){const g=W("gr").value;W("ps").innerHTML='<option value="">At the end of the group</option>'+TOOLS.filter(t=>t.group===g).map(t=>`<option value="after: ${t.id}">After: ${t.title}</option>`).join("")}
+let idT=0;W("id").oninput=()=>{idT=1;go()};W("ti").oninput=()=>{if(!idT)W("id").value=W("ti").value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);go()};
+const EXC={calculator:["Ohm's law","V = Voltage (V) = 12\nR = Resistance (ohm) = 100","Current (A) = V/R\nPower (W) = V*V/R"],custom:['<label for="x">Type a number</label><input id="x" value="5" inputmode="numeric"><p class="out" id="y"></p>','const f=()=>{$("y").textContent="Square: "+($("x").value*$("x").value)};\n$("x").addEventListener("input",f);f();']};
+W("ex").onclick=()=>{if(W("ty").value==="calculator"){W("ti").value=EXC.calculator[0];W("in").value=EXC.calculator[1];W("ou").value=EXC.calculator[2]}else{W("ti").value="Square it";W("ht").value=EXC.custom[0];W("js").value=EXC.custom[1]}W("ds").value="Example tool.";idT=0;W("ti").oninput();};
+function go(){const cu=W("ty").value==="custom",newg=W("gr").value==="__new",grp=newg?W("gn").value.trim():W("gr").value,id=W("id").value.trim(),title=W("ti").value.trim(),er=[];
+W("gn").parentNode.hidden=!newg;W("cal").hidden=cu;W("cus").hidden=!cu;
+if(!title)er.push("Enter a title.");if(!grp)er.push("Choose or enter a menu group.");if(!/^[a-z0-9-]+$/.test(id))er.push("The ID may only use lowercase letters, numbers and hyphens.");else if(TOOLS.some(t=>t.id===id)||id==="references")er.push("The ID '"+id+"' is already used. Choose another.");
+const lines=s=>s.split("\n").map(x=>x.trim()).filter(Boolean).join(" | ");let d={id,group:grp,title,desc:W("ds").value.trim()},body;
+try{if(cu){d.type="custom";d.html=W("ht").value.trim();d.js=W("js").value.trim();d.wide=W("wd").checked;body=d.html+(d.js?"\n<script>\n"+d.js+"\n<\/script>":"")}else{d.type="calculator";d.inputs=ToolKit.parseInputs(lines(W("in").value));d.outputs=ToolKit.parseOutputs(lines(W("ou").value));d.notes=W("nt").value.trim();body=d.notes}ToolKit.check(d)}catch(e){er.push(e.message)}
+const h=["---","id: "+id,"group: "+grp,"title: "+title,"desc: "+d.desc];if(W("ps").value&&!newg)h.push(W("ps").value);if(cu){h.push("type: custom");if(d.wide)h.push("wide: yes")}else if(!er.length)h.push("inputs: "+lines(W("in").value),"outputs: "+lines(W("ou").value));h.push("---");
+window.OUT={out:h.join("\n")+"\n"+(body||"")+"\n",name:id+".html"};W("er").textContent=er.join(" ");W("dl").disabled=W("cp").disabled=!!er.length;W("fn").textContent=er.length?"":"Upload as tools/"+id+".html";
+W("pv").innerHTML="";if(!er.length){const t=ToolKit.makeTool(d);W("pv").innerHTML=t.html;t.init()}else W("pv").innerHTML='<p class="d">Fix the message above to see the preview.</p>'}
+["ty","gr","gn","ds","in","ou","nt","ht","js","wd","ps"].forEach(i=>W(i).addEventListener("input",go));W("gr").onchange=()=>{pos();go()};W("ty").onchange=go;
+W("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([OUT.out],{type:"text/html"}));a.download=OUT.name;a.click()};
+W("cp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(OUT.out);W("cp").textContent="Copied";setTimeout(()=>W("cp").textContent="Copy text",1200)};pos();go();
+</script></body></html>

@@ -1,0 +1,9 @@
+---
+id: amat
+group: Computer architecture
+title: Average memory access time
+desc: AMAT = hit time + miss rate x miss penalty.
+inputs: hit = Cache hit time (ns) = 1 | miss = Miss rate (0 to 1) = 0.05 | pen = Miss penalty (ns) = 100
+outputs: AMAT (ns) = hit+miss*pen | Slower than a perfect cache by (times) = (hit+miss*pen)/hit
+---
+<p>A 5% miss rate with a 100 ns penalty makes the average access six times slower than a hit. Small miss-rate improvements matter a lot.</p>

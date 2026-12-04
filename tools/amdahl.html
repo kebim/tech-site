@@ -1,0 +1,9 @@
+---
+id: amdahl
+group: Computer architecture
+title: Amdahl's law
+desc: How much faster does the whole program run when only part of it is sped up?
+inputs: f = Fraction of time that is improved (0 to 1) = 0.8 | s = Speedup of that part (times) = 4
+outputs: Overall speedup (times) = 1/((1-f)+f/s) | Maximum possible speedup (times) = 1/(1-f)
+---
+<p>Even a huge speedup of one part is limited by the part you did not improve. With f = 0.8 the best possible overall speedup is only 5 times, however fast the improved part becomes.</p>

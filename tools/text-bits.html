@@ -1,0 +1,16 @@
+---
+id: text-bits
+group: Number systems
+title: Text to binary, hex and UTF-8
+desc: See the code point and UTF-8 bytes of every character, in any language.
+type: custom
+---
+<label for="tt">Type text (English, Nepali or any language)</label><input id="tt" value="Hi न">
+<div id="to" style="overflow-x:auto"></div>
+<p class="d">English letters take one byte in UTF-8; Devanagari letters take three.</p>
+<script>
+const r=()=>{const s=[...$("tt").value];let h="<table class='tt'><tr><th>Char</th><th>Code point</th><th>UTF-8 (hex)</th><th>UTF-8 (binary)</th></tr>";
+s.forEach(c=>{const b=[...new TextEncoder().encode(c)];h+="<tr><td>"+(c===" "?"(space)":c.replace(/</g,"&lt;"))+"</td><td>U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0")+"</td><td>"+b.map(x=>x.toString(16).toUpperCase().padStart(2,"0")).join(" ")+"</td><td>"+b.map(x=>x.toString(2).padStart(8,"0")).join(" ")+"</td></tr>"});
+$("to").innerHTML=h+"</table>"};
+$("tt").addEventListener("input",r);r();
+</script>

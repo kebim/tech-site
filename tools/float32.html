@@ -1,0 +1,16 @@
+---
+id: float32
+group: Number systems
+title: Float32 (IEEE 754) inspector
+desc: See the sign, exponent and fraction bits of a 32-bit floating point number.
+type: custom
+---
+<label for="fv">Decimal number</label><input id="fv" value="-18.625" inputmode="decimal">
+<p class="err" id="fe"></p><div id="fo"></div>
+<p class="d">Value = (-1)^sign x 1.fraction x 2^(exponent - 127). Try 0.1 to see why it cannot be stored exactly.</p>
+<script>
+const r=()=>{const e=$("fe"),o=$("fo");e.textContent="";o.innerHTML="";const x=parseFloat($("fv").value);if(!isFinite(x)){e.textContent="Enter a number.";return}
+const dv=new DataView(new ArrayBuffer(4));dv.setFloat32(0,x);const u=dv.getUint32(0),b=u.toString(2).padStart(32,"0"),s=b[0],ex=b.slice(1,9),fr=b.slice(9),ev=parseInt(ex,2);
+o.innerHTML="<p class='out'><span style='color:var(--clay)'>"+s+"</span> <span style='color:var(--cobalt)'>"+ex+"</span> "+fr+"</p><table class='tt'><tr><td class='l'>Sign</td><td class='l'>"+s+(s==="1"?" (negative)":" (positive)")+"</td></tr><tr><td class='l'>Exponent (biased)</td><td class='l'>"+ev+" (actual "+(ev-127)+")</td></tr><tr><td class='l'>Fraction (23 bits)</td><td class='l'>"+fr+"</td></tr><tr><td class='l'>Hex</td><td class='l'>0x"+u.toString(16).toUpperCase().padStart(8,"0")+"</td></tr><tr><td class='l'>Stored value</td><td class='l'>"+dv.getFloat32(0)+"</td></tr></table>"};
+$("fv").addEventListener("input",r);r();
+</script>

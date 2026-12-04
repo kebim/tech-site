@@ -1,0 +1,9 @@
+---
+id: cpu-time
+group: Computer architecture
+title: CPU time and MIPS
+desc: CPU time = instruction count x CPI / clock rate.
+inputs: ic = Instruction count = 2000000000 | cpi = Cycles per instruction (CPI) = 1.5 | ghz = Clock rate (GHz) = 3
+outputs: CPU time (seconds) = ic*cpi/(ghz*1e9) | Speed (MIPS) = ghz*1000/cpi
+---
+<p>Lower CPI or a faster clock both shorten execution time. Compare two designs by changing CPI and clock rate.</p>

@@ -1,0 +1,9 @@
+---
+id: paging
+group: Operating systems
+title: Page number and offset
+desc: Split a virtual address into page number and offset.
+inputs: addr = Virtual address (decimal) = 14972 | ps = Page size (KB) = 4
+outputs: Page number = floor(addr/(ps*1024)) | Offset (bytes) = addr % (ps*1024) | Offset (hex) = (addr % (ps*1024)).toString(16).toUpperCase()
+---
+<p>The default is address 0x3A7C with 4 KB pages: page 3, offset 0xA7C, as in the paging lesson. The physical address is frame number x page size + offset.</p>

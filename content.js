@@ -334,6 +334,8 @@ const REFERENCES={
  ]
 };
 const PAGES={};
+/* Tools from the tools/ folder (generated into extra-tools.js by build.js) are merged here. */
+(window.EXTRA_TOOLS||[]).forEach(d=>{const t=ToolKit.makeTool(d),at=d.before||d.after,i=at?TOOLS.findIndex(x=>x.id===at):-1;if(i>=0)TOOLS.splice(d.before?i:i+1,0,t);else TOOLS.push(t)});
 const GROUPS=[...new Set(TOOLS.map(t=>t.group))];
 const MENU=[
  {title:"Tools",children:GROUPS.map(g=>({title:g,children:TOOLS.filter(t=>t.group===g).map(t=>({title:t.title,id:t.id}))}))},
