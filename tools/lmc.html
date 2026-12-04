@@ -1,0 +1,80 @@
+---
+id: lmc
+group: Computer architecture
+title: Little Man Computer (LMC) simulator
+desc: Write LMC assembly, load it into 100 mailboxes and watch the fetch-decode-execute cycle step by step.
+type: custom
+wide: yes
+---
+<style>
+#lmc-root .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:1.2rem}@media(max-width:760px){#lmc-root .cols{grid-template-columns:1fr}}
+#lmc-root .regs{display:flex;flex-wrap:wrap;gap:.6rem;margin:.2rem 0 .8rem}#lmc-root .regs div{flex:1;min-width:5.5rem;background:var(--in);border:1px solid var(--line);border-radius:8px;padding:.4rem .7rem;font:700 1.2rem ui-monospace,monospace}#lmc-root .regs small{display:block;font:600 .7rem system-ui;color:var(--mute);letter-spacing:.06em}
+#lmc-root .grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;font:600 .8rem ui-monospace,monospace}#lmc-root .grid div{background:var(--in);border:1px solid var(--line);border-radius:4px;padding:.1rem 0 .2rem;text-align:center}#lmc-root .grid small{display:block;color:var(--mute);font-size:.58rem}
+#lmc-root .grid .pc{outline:3px solid var(--acc);background:var(--lime);color:#101820}#lmc-root .grid .wr{background:var(--hi);color:#fff}#lmc-root .grid .pc small,#lmc-root .grid .wr small{color:inherit}
+#lmc-root .alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}#lmc-root pre.log{min-height:6rem;max-height:14rem;overflow:auto}
+#lmc-root textarea{font-size:.9rem;line-height:1.5}
+</style>
+<div id="lmc-root">
+<div class="cols">
+<div><label for="lmc-ex">Example program</label><select id="lmc-ex"></select>
+<label for="lmc-src">Assembly program</label><textarea id="lmc-src" rows="15" spellcheck="false"></textarea>
+<p class="err" id="lmc-err"></p><p><button class="go" id="lmc-asm">Assemble &amp; load</button> <span class="d">Press this after editing the program.</span></p></div>
+<div><div class="regs"><div><small>PROGRAM COUNTER</small><span id="lmc-pc">00</span></div><div><small>ACCUMULATOR</small><span id="lmc-acc">0</span></div><div><small>STEPS</small><span id="lmc-steps">0</span></div></div>
+<div class="regs"><div><small>INSTRUCTION REGISTER</small><span id="lmc-ir">000</span></div></div>
+<p><button class="go" id="lmc-step">Step</button> <button class="go" id="lmc-run">Run</button> <button class="go alt" id="lmc-rst">Reset</button></p>
+<div class="g"><div><label for="lmc-sp">Speed</label><select id="lmc-sp"><option value="800">Slow</option><option value="300" selected>Normal</option><option value="60">Fast</option><option value="0">Instant</option></select></div><div><label for="lmc-in">Inbox (read by INP, in order)</label><input id="lmc-in" value="7 5" autocomplete="off"></div></div>
+<label>Outbox (written by OUT)</label><div class="out" id="lmc-out" style="min-height:1.6rem"></div>
+<p class="note2" id="lmc-st" role="status"></p></div></div>
+<h3>Mailboxes (memory, addresses 00 to 99)</h3><div class="grid" id="lmc-mem"></div>
+<p class="d">Highlighted green-yellow: the mailbox the program counter points to. Green: the mailbox just written by STA.</p>
+<h3>Execution trace</h3><pre class="log" id="lmc-log"></pre>
+<details><summary>Instruction set</summary><table><tr><th>Mnemonic</th><th>Code</th><th>Meaning</th></tr><tr><td>ADD x</td><td>1xx</td><td class="l">ACC = ACC + mailbox x</td></tr><tr><td>SUB x</td><td>2xx</td><td class="l">ACC = ACC - mailbox x</td></tr><tr><td>STA x</td><td>3xx</td><td class="l">mailbox x = ACC</td></tr><tr><td>LDA x</td><td>5xx</td><td class="l">ACC = mailbox x</td></tr><tr><td>BRA x</td><td>6xx</td><td class="l">jump to x</td></tr><tr><td>BRZ x</td><td>7xx</td><td class="l">jump to x if ACC = 0</td></tr><tr><td>BRP x</td><td>8xx</td><td class="l">jump to x if ACC is 0 or positive</td></tr><tr><td>INP</td><td>901</td><td class="l">ACC = next inbox value</td></tr><tr><td>OUT</td><td>902</td><td class="l">write ACC to the outbox</td></tr><tr><td>HLT</td><td>000</td><td class="l">stop</td></tr><tr><td>DAT n</td><td>-</td><td class="l">reserve a mailbox holding n (default 0)</td></tr></table><p class="d">Write one instruction per line. A label (a word at the start of the line) names a mailbox, so you can write <code>STA total</code>. Comments start with // or ;.</p></details>
+</div>
+<script>
+const R=id=>$("lmc-"+id),OPS={ADD:1,SUB:2,STA:3,LDA:5,BRA:6,BRZ:7,BRP:8,INP:901,OUT:902,HLT:0,COB:0,DAT:-1},NOARG=["INP","OUT","HLT","COB"],NM={1:"ADD",2:"SUB",3:"STA",5:"LDA",6:"BRA",7:"BRZ",8:"BRP"};
+const EX={"Add two numbers":["7 5","INP         // read the first number\nSTA first   // store it\nINP         // read the second number\nADD first   // add the first to it\nOUT         // output the sum\nHLT\nfirst DAT 0"],
+"Countdown from n":["3","      INP\n      STA n\nloop  LDA n       // load the counter\n      OUT         // show it\n      SUB one\n      STA n\n      BRP loop    // repeat while not negative\n      HLT\nn     DAT 0\none   DAT 1"],
+"Larger of two numbers":["4 9","      INP\n      STA a\n      INP\n      STA b\n      SUB a       // b - a\n      BRP bbig    // b >= a ?\n      LDA a\n      OUT\n      HLT\nbbig  LDA b\n      OUT\n      HLT\na     DAT 0\nb     DAT 0"],
+"Multiply by repeated addition":["6 7","      INP\n      STA a\n      INP\n      STA b\nloop  LDA b\n      BRZ done    // finished when b reaches 0\n      SUB one\n      STA b\n      LDA total\n      ADD a\n      STA total\n      BRA loop\ndone  LDA total\n      OUT\n      HLT\na     DAT 0\nb     DAT 0\ntotal DAT 0\none   DAT 1"]};
+R("ex").innerHTML=Object.keys(EX).map(k=>`<option>${k}</option>`).join("");
+function assemble(src){const items=[],lab=Object.create(null);
+src.split("\n").forEach((raw,i)=>{const t=raw.replace(/(\/\/|;|#).*$/,"").trim();if(!t)return;const w=t.split(/\s+/);let label=null;
+if(OPS[w[0].toUpperCase()]===undefined){label=w.shift().toLowerCase();if(!w.length)throw new Error("Line "+(i+1)+": '"+label+"' needs an instruction after the label.")}
+const m=w[0].toUpperCase();if(OPS[m]===undefined)throw new Error("Line "+(i+1)+": unknown instruction '"+(/^-?\d+$/.test(w[0])?label:w[0])+"'. Use ADD, SUB, STA, LDA, BRA, BRZ, BRP, INP, OUT, HLT or DAT.");
+if(label){if(label in lab)throw new Error("Line "+(i+1)+": the label '"+label+"' is used twice.");lab[label]=items.length}
+if(w.length>2)throw new Error("Line "+(i+1)+": too many words on this line.");items.push({m,arg:w[1],line:i+1})});
+if(items.length>100)throw new Error("The program is too long: the LMC has only 100 mailboxes.");
+return items.map(({m,arg,line})=>{const L=arg===undefined?undefined:arg.toLowerCase();
+if(m==="DAT"){const v=L===undefined?0:(L in lab?lab[L]:+arg);if(!Number.isInteger(v)||v<-999||v>999)throw new Error("Line "+line+": DAT needs a whole number from -999 to 999.");return v}
+if(NOARG.includes(m)){if(arg!==undefined)throw new Error("Line "+line+": "+m+" does not take an operand.");return OPS[m]}
+if(arg===undefined)throw new Error("Line "+line+": "+m+" needs an address or a label.");
+const a=L in lab?lab[L]:(/^\d+$/.test(arg)?+arg:NaN);if(!(a>=0&&a<=99))throw new Error("Line "+line+": '"+arg+"' is not a label or an address from 0 to 99.");return OPS[m]*100+a})}
+const dis=v=>v<0||v>999?"data":v===0?"HLT":v===901?"INP":v===902?"OUT":NM[Math.floor(v/100)]?NM[Math.floor(v/100)]+" "+v%100:"data";
+let prog=[],mem=[],pc=0,acc=0,ir=0,steps=0,halted=false,waiting=false,err="",wr=-1,out=[],log=[],orig="",timer=null;
+const pause=()=>{clearInterval(timer);timer=null};
+function reset(){mem=Array(100).fill(0);prog.forEach((v,i)=>mem[i]=v);pc=0;acc=0;ir=0;steps=0;halted=false;waiting=false;err="";wr=-1;out=[];log=[];R("in").value=orig;pause();render()}
+function step(){if(halted)return;waiting=false;wr=-1;
+if(steps>=10000){halted=true;err="Stopped after 10,000 steps. The program may be in an infinite loop.";return}
+const at=pc;ir=mem[pc];const op=Math.floor(ir/100),a=ir%100;
+if(!Number.isInteger(ir)||ir<0||ir>999||(ir>0&&ir<100)||op===4||(ir>=900&&ir!==901&&ir!==902)){halted=true;err="Mailbox "+at+" holds "+ir+", which is not a valid instruction. The program probably ran past its HLT into data.";return}
+const d=dis(ir);
+if(ir===901){const q=R("in").value.trim().split(/\s+/).filter(Boolean);if(!q.length){waiting=true;return}const v=+q[0];if(!Number.isInteger(v)||v<-999||v>999){halted=true;err="Inbox value '"+q[0]+"' must be a whole number from -999 to 999.";return}R("in").value=q.slice(1).join(" ");acc=v;pc=(pc+1)%100}
+else{pc=(pc+1)%100;
+if(ir===0)halted=true;else if(ir===902)out.push(acc);
+else if(op===1||op===2){acc+=op===1?mem[a]:-mem[a];if(acc>999||acc<-999){halted=true;err="Overflow: the result "+acc+" is outside -999 to 999."}}
+else if(op===3){mem[a]=acc;wr=a}else if(op===5)acc=mem[a];else if(op===6)pc=a;else if(op===7){if(acc===0)pc=a}else if(op===8){if(acc>=0)pc=a}}
+steps++;log.push(String(at).padStart(2,"0")+"  "+d.padEnd(8)+" ACC="+acc);if(log.length>300)log.shift()}
+function render(){R("pc").textContent=String(pc).padStart(2,"0");R("acc").textContent=acc;R("steps").textContent=steps;R("ir").textContent=(ir<0?ir:String(ir).padStart(3,"0"))+"  "+dis(ir);
+R("mem").innerHTML=mem.map((v,i)=>`<div class="${i===pc&&!err?"pc":""}${i===wr?" wr":""}" title="${i}: ${dis(v)}"><small>${i}</small>${v<0?v:String(v).padStart(3,"0")}</div>`).join("");
+R("out").textContent=out.length?out.join("   "):"(empty)";const l=log.slice(-14);R("log").textContent=l.join("\n");R("log").scrollTop=1e5;
+R("st").textContent=err?"Error: "+err:halted?"Halted after "+steps+" steps.":waiting?"Waiting for input: type a number in the Inbox box, then press Step or Run.":timer?"Running... press Pause to stop.":prog.length?"Ready. Press Step to execute one instruction, or Run.":"";
+R("run").textContent=timer?"Pause":"Run"}
+function doAsm(){R("err").textContent="";try{prog=assemble(R("src").value);orig=R("in").value;reset()}catch(e){R("err").textContent=e.message}}
+function runToggle(){if(timer){pause();render();return}if(halted)return;const ms=+R("sp").value;
+if(ms===0){while(!halted&&!waiting)step();render();return}
+timer=setInterval(()=>{if(!$("lmc-root"))return pause();step();render();if(halted||waiting){pause();render()}},ms);render()}
+R("asm").onclick=doAsm;R("rst").onclick=reset;R("step").onclick=()=>{pause();step();render()};R("run").onclick=runToggle;
+R("ex").onchange=()=>{const e=EX[R("ex").value];R("src").value=e[1];R("in").value=e[0];doAsm()};
+R("in").addEventListener("input",()=>{if(!steps)orig=R("in").value});
+R("ex").onchange();
+</script>

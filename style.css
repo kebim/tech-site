@@ -90,3 +90,5 @@ h2.sec{display:flex;align-items:center;gap:.6rem}h2.sec::before{content:"";flex:
 @media(max-width:480px){.wrap,.mast{padding-left:.9rem;padding-right:.9rem}.btn{display:block;text-align:center;margin-right:0}.pills button{padding:.3rem .7rem;font-size:.9rem}.tl{display:inline-block;margin-top:.4rem}}
 
 .hero::before{inset:-1rem 0}html{overflow-x:clip}@media(max-width:860px){.term{box-shadow:4px 4px 0 var(--lime)}}
+
+.go.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
