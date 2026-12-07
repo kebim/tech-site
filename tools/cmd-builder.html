@@ -1,0 +1,26 @@
+---
+id: cmd-builder
+group: Linux
+title: Linux command builder
+desc: Build find, grep, tar and rsync commands from simple choices, with a copy button.
+type: custom
+wide: yes
+---
+<label for="bk">Command</label><select id="bk"><option value="find">find: search for files</option><option value="grep">grep: search inside files</option><option value="tar">tar: archives</option><option value="rsync">rsync: copy and sync</option></select>
+<div id="bf" class="g"></div><h3>Your command</h3><pre id="bo" style="font-size:1rem"></pre><p><button class="go" id="bc">Copy command</button></p>
+<p class="d">Always test destructive options (such as delete) on a copy, and use rsync's dry run first.</p>
+<script>
+const q=s=>/[^\w@%+=:,.\/-]/.test(s)?"'"+s.replace(/'/g,"'\\''")+"'":s;
+const T=(id,l,v)=>({id,l,t:"t",v}),S=(id,l,o)=>({id,l,t:"s",o}),C=(id,l)=>({id,l,t:"c"});
+const B={find:{f:[T("p","Where to look",". "),S("ty","Type",[["","any"],["f","files"],["d","directories"]]),T("nm","Name pattern","*.log"),T("mt","Modified in the last N days","7"),T("sz","Size (e.g. +100M)",""),S("ac","Action",[["","print"],["-delete","delete (careful)"],["-exec ls -lh {} +","list with sizes"]])],
+ b:v=>["find",q(v.p.trim()||"."),v.ty&&"-type "+v.ty,v.nm&&"-name "+q(v.nm),v.mt&&"-mtime -"+parseInt(v.mt,10),v.sz&&"-size "+q(v.sz),v.ac].filter(Boolean).join(" ")},
+ grep:{f:[T("pt","Text to find","error"),T("pa","Where to look","/var/log"),C("r","Search folders recursively (-r)"),C("i","Ignore case (-i)"),C("n","Show line numbers (-n)"),C("w","Whole words only (-w)"),C("v","Invert: lines that do not match (-v)"),C("c","Only count matches (-c)")],
+ b:v=>"grep"+(["r","i","n","w","v","c"].filter(k=>v[k]).length?" -"+["r","i","n","w","v","c"].filter(k=>v[k]).join(""):"")+" "+q(v.pt)+" "+q(v.pa||".")},
+ tar:{f:[S("m","Mode",[["czvf","create .tar.gz"],["cjvf","create .tar.bz2"],["cJvf","create .tar.xz"],["xvf","extract (auto-detects compression)"],["tvf","list contents"]]),T("a","Archive file","backup.tar.gz"),T("fl","Files or folder (for create)","site/"),T("d","Extract into folder (optional)","")],
+ b:v=>"tar -"+v.m+" "+q(v.a)+(v.m[0]==="c"?" "+q(v.fl):"")+(v.m[0]==="x"&&v.d?" -C "+q(v.d):"")},
+ rsync:{f:[T("s","Source","/home/ana/docs/"),T("d","Destination","ana@server:/backup/docs/"),C("z","Compress during transfer (-z)"),C("p","Show progress"),C("x","Delete files missing from the source (--delete)"),C("n","Dry run: only show what would happen (-n)")],
+ b:v=>"rsync -av"+(v.z?"z":"")+(v.n?"n":"")+(v.p?" --progress":"")+(v.x?" --delete":"")+" "+q(v.s)+" "+q(v.d)}};
+const draw=()=>{const k=$("bk").value;$("bf").innerHTML=B[k].f.map(f=>"<div><label"+(f.t==="c"?"":" for='f-"+f.id+"'")+">"+(f.t==="c"?"":H.esc(f.l))+"</label>"+(f.t==="t"?"<input id='f-"+f.id+"' value='"+H.esc(f.v)+"' autocomplete='off' spellcheck='false'>":f.t==="s"?"<select id='f-"+f.id+"'>"+f.o.map(o=>"<option value='"+H.esc(o[0])+"'>"+H.esc(o[1])+"</option>").join("")+"</select>":"<label style='display:flex;gap:.5rem;color:var(--ink)'><input type='checkbox' id='f-"+f.id+"' style='width:auto'> "+H.esc(f.l)+"</label>")+"</div>").join("");out()};
+const out=()=>{const k=$("bk").value,v={};B[k].f.forEach(f=>{const e=$("f-"+f.id);v[f.id]=f.t==="c"?e.checked:e.value});$("bo").textContent=B[k].b(v)};
+$("bf").addEventListener("input",out);$("bk").addEventListener("input",draw);$("bc").onclick=()=>{H.copy($("bo").textContent);$("bc").textContent="Copied";setTimeout(()=>$("bc").textContent="Copy command",1200)};draw();
+</script>

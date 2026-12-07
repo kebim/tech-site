@@ -1,0 +1,17 @@
+---
+id: ip-inspector
+group: Networking
+title: IP address inspector
+desc: Class, type (private, public, loopback, APIPA), binary, hex and reverse DNS name of an IPv4 address.
+type: custom
+---
+<label for="ip">IPv4 address</label><input id="ip" value="192.168.1.10" autocomplete="off" inputmode="decimal"><p class="err" id="ie"></p><div id="io" style="overflow-x:auto"></div>
+<p class="d">Troubleshooting tip: an address starting 169.254 means the device asked for DHCP but received no answer.</p>
+<script>
+const kind=n=>{const a=n>>>24,b=(n>>>16)&255;return a===10?"Private (RFC 1918, 10.0.0.0/8)":a===172&&b>=16&&b<=31?"Private (RFC 1918, 172.16.0.0/12)":a===192&&b===168?"Private (RFC 1918, 192.168.0.0/16)":a===127?"Loopback (this computer)":a===169&&b===254?"Link-local / APIPA: no DHCP answer was received":a===100&&b>=64&&b<=127?"Carrier-grade NAT (100.64.0.0/10)":a>=224&&a<=239?"Multicast":a>=240?"Reserved or broadcast":a===0?"This network (0.0.0.0/8)":"Public (routable on the internet)"};
+const run=()=>{const e=$("ie"),o=$("io");e.textContent="";o.innerHTML="";const n=H.ip($("ip").value);if(n===null){e.textContent="Enter an IPv4 address like 192.168.1.10.";return}
+const a=n>>>24,cl=a===0?"-":a<128?"A":a<192?"B":a<224?"C":a<240?"D (multicast)":"E (reserved)",dm=a===0?"-":a<128?"255.0.0.0 (/8)":a<192?"255.255.0.0 (/16)":a<224?"255.255.255.0 (/24)":"none",oc=H.ipStr(n).split(".").map(Number);
+const rows=[["Address",H.ipStr(n)],["Type",kind(n)],["Classful class",cl],["Default classful mask",dm],["Binary",oc.map(x=>x.toString(2).padStart(8,"0")).join(".")],["Hexadecimal","0x"+oc.map(x=>x.toString(16).toUpperCase().padStart(2,"0")).join("")],["Integer",String(n)],["Reverse DNS name",oc.slice().reverse().join(".")+".in-addr.arpa"]];
+o.innerHTML="<table class='tt'>"+rows.map(r=>"<tr><td class='l'>"+r[0]+"</td><td class='l out'>"+H.esc(r[1])+"</td></tr>").join("")+"</table>"};
+$("ip").addEventListener("input",run);run();
+</script>

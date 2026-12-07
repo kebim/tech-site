@@ -1,0 +1,9 @@
+---
+id: bytes
+group: Linux
+title: Storage size converter
+desc: Convert bytes to KB, MB, GB (decimal) and KiB, MiB, GiB (binary), to understand why disks look smaller.
+inputs: bytes = Size in bytes = 500107862016
+outputs: Kilobytes KB (1000) = bytes/1e3 | Megabytes MB (1000^2) = bytes/1e6 | Gigabytes GB (1000^3) = bytes/1e9 | Kibibytes KiB (1024) = bytes/1024 | Mebibytes MiB (1024^2) = bytes/1048576 | Gibibytes GiB (1024^3) = bytes/1073741824
+---
+<p>Drive makers use powers of 1000 (a "500 GB" disk has about 500,000,000,000 bytes). Operating systems such as Linux tools like <code>df -h</code> use powers of 1024, so the same disk shows as about 466 GiB. Neither is wrong; they use different units.</p>

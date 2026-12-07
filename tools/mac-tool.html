@@ -1,0 +1,16 @@
+---
+id: mac-tool
+group: Networking
+title: MAC address tool
+desc: Convert MAC address formats, read the cast and local bits, and derive the IPv6 EUI-64 link-local address.
+type: custom
+---
+<label for="mc">MAC address (any format)</label><input id="mc" value="00:1A:2B:3C:4D:5E" autocomplete="off" spellcheck="false"><p class="err" id="me"></p><div id="mo" style="overflow-x:auto"></div>
+<p class="d">The first three bytes (OUI) identify the manufacturer. Look the prefix up at the IEEE OUI registry to find the vendor of an unknown device on your network.</p>
+<script>
+const run=()=>{const raw=$("mc").value.replace(/[:.\-\s]/g,""),e=$("me"),o=$("mo");e.textContent="";o.innerHTML="";if(!/^[0-9a-fA-F]{12}$/.test(raw)){e.textContent="Enter 12 hex digits, like 00:1A:2B:3C:4D:5E or 001a.2b3c.4d5e.";return}
+const h=raw.toLowerCase(),b=h.match(/../g),f=parseInt(b[0],16),eui=[(f^2).toString(16).padStart(2,"0"),b[1],b[2],"ff","fe",b[3],b[4],b[5]],g=[0,2,4,6].map(i=>eui[i]+eui[i+1]).map(x=>x.replace(/^0+(?=.)/,"")),U=s=>s.toUpperCase();
+const rows=[["Colon",U(b.join(":"))],["Hyphen (Windows)",U(b.join("-"))],["Dotted (Cisco)",h.match(/..../g).join(".")],["Plain",U(h)],["OUI (vendor prefix)",U(b.slice(0,3).join(":"))],["Cast type",f&1?"Multicast or broadcast":"Unicast"],["Administration",f&2?"Locally administered (set by software or virtualization)":"Universally administered (set by the manufacturer)"],["EUI-64 interface ID",g.join(":")],["IPv6 link-local address","fe80::"+g.join(":")]];
+o.innerHTML="<table class='tt'>"+rows.map(r=>"<tr><td class='l'>"+r[0]+"</td><td class='l out'>"+H.esc(r[1])+"</td></tr>").join("")+"</table>"};
+$("mc").addEventListener("input",run);run();
+</script>

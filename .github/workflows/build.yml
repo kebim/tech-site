@@ -2,7 +2,7 @@ name: Build tools
 on:
   push:
     branches: [main]
-    paths: ["tools/**", "build.js", "custom-tools.js", "content.js"]
+    paths: ["tools/**", "build.js", "custom-tools.js", "content.js", "index.html"]
 permissions:
   contents: write
 jobs:

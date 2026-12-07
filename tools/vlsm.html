@@ -1,0 +1,19 @@
+---
+id: vlsm
+group: Networking
+title: Subnet planner (VLSM)
+desc: Split a network into subnets of different sizes, largest first, from the number of hosts each one needs.
+type: custom
+wide: yes
+---
+<div class="g"><div><label for="vn">Network (CIDR)</label><input id="vn" value="192.168.1.0/24"></div><div><label for="vh">Hosts needed per subnet (comma separated)</label><input id="vh" value="60, 30, 10, 2"></div></div><p class="err" id="ve"></p><div id="vo" style="overflow-x:auto"></div>
+<p class="d">Variable-length subnet masking gives each subnet only the size it needs. Each block holds hosts + 2 addresses (network and broadcast), rounded up to a power of two.</p>
+<script>
+const run=()=>{const e=$("ve"),o=$("vo");e.textContent="";o.innerHTML="";const m=$("vn").value.trim().match(/^([\d.]+)\/(\d+)$/),ip=m?H.ip(m[1]):null,p=m?+m[2]:-1;
+if(ip===null||p<8||p>30){e.textContent="Enter a network like 192.168.1.0/24 (prefix 8 to 30).";return}
+const req=$("vh").value.split(",").map(x=>parseInt(x,10)).filter(x=>x>0);if(!req.length||req.length>64){e.textContent="Enter host counts such as 60, 30, 10, 2.";return}
+const size=2**(32-p),base=Math.floor(ip/size)*size,end=base+size;let cur=base;
+const rows=req.slice().sort((a,b)=>b-a).map(h=>{let bs=4;while(bs<h+2)bs*=2;const r={h,bs,pre:32-Math.log2(bs),net:cur,ok:cur+bs<=end};if(r.ok)cur+=bs;return r}),mk=n=>H.ipStr((0xFFFFFFFF<<(32-n))>>>0);
+o.innerHTML="<table class='tt'><tr><th>Hosts needed</th><th>Block</th><th>Network</th><th>Mask</th><th>First host</th><th>Last host</th><th>Broadcast</th></tr>"+rows.map(r=>r.ok?"<tr><td>"+r.h+"</td><td>"+r.bs+"</td><td>"+H.ipStr(r.net)+"/"+r.pre+"</td><td>"+mk(r.pre)+"</td><td>"+H.ipStr(r.net+1)+"</td><td>"+H.ipStr(r.net+r.bs-2)+"</td><td>"+H.ipStr(r.net+r.bs-1)+"</td></tr>":"<tr><td>"+r.h+"</td><td colspan='6'>Does not fit in "+H.esc($("vn").value)+"</td></tr>").join("")+"</table><p class='out'>Addresses left unused: "+(end-cur)+" of "+size+"</p>"};
+$("vn").addEventListener("input",run);$("vh").addEventListener("input",run);run();
+</script>

@@ -1,0 +1,19 @@
+---
+id: ipv6
+group: Networking
+title: IPv6 address expander and compressor
+desc: Expand or shorten an IPv6 address and see what kind of address it is.
+type: custom
+---
+<label for="v6">IPv6 address</label><input id="v6" value="2001:db8::1" autocomplete="off" spellcheck="false"><p class="err" id="ve"></p><div id="vo" style="overflow-x:auto"></div>
+<p class="d">Rules: drop leading zeros in each group, and replace the longest run of all-zero groups (two or more) with :: once.</p>
+<script>
+const parse=s=>{s=s.trim().toLowerCase();if(!/^[0-9a-f:.]+$/.test(s))return null;const m4=s.match(/(\d+\.\d+\.\d+\.\d+)$/);if(m4){const n=H.ip(m4[1]);if(n===null)return null;s=s.slice(0,-m4[1].length)+(n>>>16).toString(16)+":"+(n&65535).toString(16)}
+const parts=s.split("::");if(parts.length>2)return null;const h=parts[0]?parts[0].split(":"):[],t=parts.length===2&&parts[1]?parts[1].split(":"):[];let g;if(parts.length===2){const f=8-h.length-t.length;if(f<1)return null;g=[...h,...Array(f).fill("0"),...t]}else g=h;return g.length===8&&g.every(x=>/^[0-9a-f]{1,4}$/.test(x))?g.map(x=>parseInt(x,16)):null};
+const comp=g=>{let bs=-1,bl=0;for(let i=0;i<8;){if(g[i]===0){let j=i;while(j<8&&g[j]===0)j++;if(j-i>bl){bl=j-i;bs=i}i=j}else i++}const h=g.map(x=>x.toString(16));return bl>=2?h.slice(0,bs).join(":")+"::"+h.slice(bs+bl).join(":"):h.join(":")};
+const kind=g=>g.every(x=>x===0)?"Unspecified (::)":g.slice(0,7).every(x=>x===0)&&g[7]===1?"Loopback (::1)":(g[0]&0xffc0)===0xfe80?"Link-local (fe80::/10): only valid on the local link":(g[0]&0xfe00)===0xfc00?"Unique local (fc00::/7), like private IPv4":(g[0]&0xff00)===0xff00?"Multicast (ff00::/8)":g[0]===0x2001&&g[1]===0xdb8?"Documentation (2001:db8::/32)":g.slice(0,5).every(x=>x===0)&&g[5]===0xffff?"IPv4-mapped (::ffff:0:0/96)":(g[0]&0xe000)===0x2000?"Global unicast (2000::/3), routable on the internet":"Other or reserved";
+const run=()=>{const e=$("ve"),o=$("vo"),g=parse($("v6").value);e.textContent="";o.innerHTML="";if(!g){e.textContent="Not a valid IPv6 address. Example: 2001:db8::1 or fe80::1.";return}
+const rows=[["Expanded",g.map(x=>x.toString(16).padStart(4,"0")).join(":")],["Compressed",comp(g)],["Type",kind(g)],["Network prefix (first 64 bits)",g.slice(0,4).map(x=>x.toString(16)).join(":")+"::/64"]];
+o.innerHTML="<table class='tt'>"+rows.map(r=>"<tr><td class='l'>"+r[0]+"</td><td class='l out'>"+H.esc(r[1])+"</td></tr>").join("")+"</table>"};
+$("v6").addEventListener("input",run);run();
+</script>

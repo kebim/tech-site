@@ -10,7 +10,7 @@
                     the page to PAGES.
    ADD REFERENCES : add links to REFERENCES under a group name.
    ===================================================================== */
-const SITE={counter:"tech",counterUrl:"" /* paste your Cloudflare Worker URL here */,learn:"https://learn.mibekpandey.com.np",tech:"https://tech.mibekpandey.com.np"};
+const SITE={counter:"tech",counterUrl:(typeof SITE_CONFIG!=="undefined"?SITE_CONFIG.counterUrl:"")||"",learn:"https://learn.mibekpandey.com.np",tech:"https://tech.mibekpandey.com.np"};
 const HOME={eyebrow:"Tech / tools for real work",title:"Pick a tool.<br><em>Check your work.</em><br>Keep the notes.",
  summary:"Browser-based calculators and simulators for Linux, networking, digital logic and operating systems. Nothing you type leaves your device.",
  footer:"Practical tools for building technical confidence one useful action at a time."};
@@ -336,7 +336,7 @@ const REFERENCES={
 const PAGES={};
 /* Tools from the tools/ folder (generated into extra-tools.js by build.js) are merged here. */
 (window.EXTRA_TOOLS||[]).forEach(d=>{const t=ToolKit.makeTool(d),at=d.before||d.after,i=at?TOOLS.findIndex(x=>x.id===at):-1;if(i>=0)TOOLS.splice(d.before?i:i+1,0,t);else TOOLS.push(t)});
-const GROUPS=[...new Set(TOOLS.map(t=>t.group))];
+const PRI=["Computer architecture","Digital logic"],GROUPS=[...new Set(TOOLS.map(t=>t.group))].sort((a,b)=>(PRI.indexOf(a)+1||99)-(PRI.indexOf(b)+1||99));
 const MENU=[
  {title:"Tools",children:GROUPS.map(g=>({title:g,children:TOOLS.filter(t=>t.group===g).map(t=>({title:t.title,id:t.id}))}))},
  {title:"References",id:"references"},

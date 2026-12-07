@@ -1,0 +1,17 @@
+---
+id: systemd-unit
+group: Linux
+title: systemd service file generator
+desc: Create a systemd unit file for your program and get the commands to install and manage it.
+type: custom
+wide: yes
+---
+<div class="g"><div><label for="sn">Service name</label><input id="sn" value="myapp" autocomplete="off"></div><div><label for="sd">Description</label><input id="sd" value="My application" style="font-family:system-ui"></div><div><label for="se">Command to run (full path)</label><input id="se" value="/usr/bin/python3 /opt/myapp/app.py" autocomplete="off" spellcheck="false"></div><div><label for="su">Run as user</label><input id="su" value="myapp" autocomplete="off"></div><div><label for="sw">Working directory</label><input id="sw" value="/opt/myapp" autocomplete="off"></div><div><label for="sr2">Restart policy</label><select id="sr2"><option value="on-failure">on-failure</option><option value="always">always</option><option value="no">no</option></select></div></div>
+<p class="err" id="sx"></p><h3>/etc/systemd/system/<span id="sf">myapp</span>.service</h3><pre id="so" style="font-size:.9rem"></pre><p><button class="go" id="sc">Copy unit file</button></p><h3>Install and manage</h3><pre id="si" style="font-size:.9rem"></pre>
+<script>
+const run=()=>{const n=$("sn").value.trim(),e=$("sx");e.textContent="";if(!/^[a-z0-9_-]+$/i.test(n)){e.textContent="Use letters, numbers, - and _ in the service name.";return}
+$("sf").textContent=n;const u=$("su").value.trim(),w=$("sw").value.trim();
+$("so").textContent="[Unit]\nDescription="+$("sd").value.trim()+"\nAfter=network.target\n\n[Service]\nType=simple\n"+(u?"User="+u+"\n":"")+(w?"WorkingDirectory="+w+"\n":"")+"ExecStart="+$("se").value.trim()+"\nRestart="+$("sr2").value+"\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target\n";
+$("si").textContent="sudo nano /etc/systemd/system/"+n+".service   # paste the file above\nsudo systemctl daemon-reload\nsudo systemctl enable --now "+n+"\nsystemctl status "+n+"\njournalctl -u "+n+" -f\nsudo systemctl restart "+n};
+["sn","sd","se","su","sw","sr2"].forEach(i=>$(i).addEventListener("input",run));$("sc").onclick=()=>{H.copy($("so").textContent);$("sc").textContent="Copied";setTimeout(()=>$("sc").textContent="Copy unit file",1200)};run();
+</script>

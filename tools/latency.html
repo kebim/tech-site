@@ -1,0 +1,15 @@
+---
+id: latency
+group: Networking
+title: Browser latency test
+desc: Measure how long HTTPS requests from your browser to a website take, to spot slow or unreachable sites.
+type: custom
+---
+<label for="lu">Website address (https only)</label><input id="lu" value="https://www.wikipedia.org/" autocomplete="off" spellcheck="false"><p><button class="go" id="lb">Test 5 times</button></p><p class="err" id="le"></p><div id="lo" style="overflow-x:auto"></div>
+<p class="d">This measures the time for a complete HTTPS request from your browser, including DNS, TLS and the server's answer. It is not an ICMP ping. A site that blocks the request, or your network blocking it, shows as failed.</p>
+<script>
+$("lb").onclick=async()=>{const e=$("le"),o=$("lo"),u=$("lu").value.trim();e.textContent="";o.innerHTML="";let url;try{url=new URL(u);if(url.protocol!=="https:")throw 0}catch(x){e.textContent="Enter a full address starting with https://";return}
+$("lb").disabled=true;const t=[];let rows="";
+for(let i=1;i<=5;i++){const s=performance.now();let ok=true;try{await fetch(url.href+(url.search?"&":"?")+"_t="+Date.now(),{mode:"no-cors",cache:"no-store"})}catch(x){ok=false}const ms=Math.round(performance.now()-s);if(ok)t.push(ms);rows+="<tr><td>"+i+"</td><td>"+(ok?ms+" ms":"failed")+"</td></tr>";o.innerHTML="<table class='tt'><tr><th>Try</th><th>Time</th></tr>"+rows+"</table>"}
+if(t.length)o.innerHTML+="<p class='out'>Min "+Math.min(...t)+" ms &nbsp; Average "+Math.round(t.reduce((a,b)=>a+b,0)/t.length)+" ms &nbsp; Max "+Math.max(...t)+" ms</p>";else o.innerHTML+="<p class='note2'>All requests failed. The site may be down, blocked by your network, or refusing browser requests.</p>";$("lb").disabled=false};
+</script>

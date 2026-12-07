@@ -1,0 +1,16 @@
+---
+id: umask
+group: Linux
+title: umask calculator
+desc: Find the default permissions new files and directories get for a given umask.
+type: custom
+---
+<label for="um">umask (octal)</label><input id="um" value="022" inputmode="numeric" autocomplete="off"><p class="err" id="ue"></p><div id="uo"></div>
+<p class="d">New files start from 666 and new directories from 777; the umask bits are removed. Common values: 022 (files 644, directories 755), 002 (shared group), 077 (private). Check yours with <code>umask</code>; set it with <code>umask 027</code>.</p>
+<script>
+const sym=n=>"rwx".split("").map((c,i)=>n&(4>>i)?c:"-").join(""),st=n=>[(n>>6)&7,(n>>3)&7,n&7],o3=n=>n.toString(8).padStart(3,"0");
+const run=()=>{const v=$("um").value.trim(),e=$("ue"),o=$("uo");e.textContent="";o.innerHTML="";if(!/^[0-7]{3,4}$/.test(v)){e.textContent="Enter 3 octal digits, like 022.";return}
+const u=parseInt(v.slice(-3),8),f=0o666&~u,d=0o777&~u;
+o.innerHTML="<table class='tt'><tr><th></th><th>Octal</th><th>Symbolic</th></tr><tr><td class='l'>New files</td><td class='out'>"+o3(f)+"</td><td class='out'>-"+st(f).map(sym).join("")+"</td></tr><tr><td class='l'>New directories</td><td class='out'>"+o3(d)+"</td><td class='out'>d"+st(d).map(sym).join("")+"</td></tr></table>"};
+$("um").addEventListener("input",run);run();
+</script>

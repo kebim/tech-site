@@ -1,0 +1,9 @@
+---
+id: tcp-throughput
+group: Networking
+title: TCP throughput and window size
+desc: Why a fast link can still be slow: window size, round-trip time and the bandwidth-delay product.
+inputs: win = TCP window size (KB) = 64 | rtt = Round-trip time (ms) = 50 | bw = Link bandwidth (Mbps) = 100
+outputs: Throughput limit from the window (Mbps) = win*8.192/rtt | Best achievable throughput (Mbps) = min(bw, win*8.192/rtt) | Bandwidth-delay product (KB) = bw*rtt*1000/8/1024
+---
+<p>A sender can only have one window of data in flight per round trip, so throughput cannot exceed window / RTT. The window must be at least the bandwidth-delay product (BDP) to fill the link. With 64 KB and 50 ms the limit is about 10 Mbps, however fast the link. Fixes: enable TCP window scaling, or reduce latency.</p>

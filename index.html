@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Free browser tools for Linux, networking, digital logic and operating systems.">
 <title>Tech Workbench | Learn / Tech</title>
@@ -10,6 +12,8 @@
 <header class="mast" id="mast"></header>
 <main id="app"><noscript><p style="padding:2rem">Please enable JavaScript to view this site.</p></noscript></main>
 <footer id="foot"></footer>
+<script src="site-config.js"></script>
+<script src="boot.js"></script>
 <script src="sim.js"></script>
 <script src="builder.js"></script>
 <script src="custom-tools.js"></script>

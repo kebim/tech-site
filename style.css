@@ -92,3 +92,10 @@ h2.sec{display:flex;align-items:center;gap:.6rem}h2.sec::before{content:"";flex:
 .hero::before{inset:-1rem 0}html{overflow-x:clip}@media(max-width:860px){.term{box-shadow:4px 4px 0 var(--lime)}}
 
 .go.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+
+/* ---- tech home: console + chips ---- */
+.chip{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.3rem .9rem;border-radius:999px;text-decoration:none;font-size:.9rem}.chip:hover{background:var(--lime);color:#101820}
+.term .cl{display:flex;gap:.5rem;align-items:center;padding:.1rem 1.2rem 1rem;color:var(--lime);font:.9rem ui-monospace,Menlo,Consolas,monospace;margin:0}.term .cl input{flex:1;min-width:0;background:transparent;border:0;color:#d7e3ee;padding:.3rem 0;outline:none;font:inherit;border-radius:0}
+.term pre.cs{min-height:11rem;max-height:15rem;overflow:auto;white-space:pre-wrap;margin:0}.term pre.cs::after{content:none}
+
+@media(max-width:860px){.mast{flex-wrap:wrap}.search{display:block;order:5;flex:1 1 100%}.search input{width:100%}#sr{left:0;right:auto}}

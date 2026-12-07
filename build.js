@@ -15,3 +15,16 @@ if(fs.existsSync(dir))fs.readdirSync(dir).filter(f=>f.endsWith(".html")).sort().
  K.check(d)}catch(e){fail(F+": "+e.message)}
  out.push(d)});
 fs.writeFileSync(path.join(__dirname,"extra-tools.js"),"window.EXTRA_TOOLS="+JSON.stringify(out)+";\n");console.log("Built",out.length,"tools from tools/");
+
+// ---- one static page per tool (t/<id>.html) so search engines can index every tool, plus sitemap.xml ----
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const c2={EXTRA_TOOLS:out,ToolKit:K,LogicSim:{html:"",init(){}},CircuitBuilder:{html:"",init(){}},document:{getElementById(){return null},querySelector(){return null}}};c2.window=c2;vm.createContext(c2);
+try{vm.runInContext(fs.readFileSync(path.join(__dirname,"content.js"),"utf8")+";this.D={TOOLS,SITE};",c2,{filename:"content.js"})}catch(e){fail("content.js has an error: "+e.message)}
+const {TOOLS,SITE}=c2.D,tpl=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");fs.mkdirSync(path.join(__dirname,"t"),{recursive:true});
+TOOLS.forEach(t=>{const url=SITE.tech+"/t/"+t.id+".html",ld=JSON.stringify({"@context":"https://schema.org","@type":"WebApplication",name:t.title,description:t.desc,url,applicationCategory:"EducationalApplication",operatingSystem:"Any",isAccessibleForFree:true});
+let h=tpl.replace(/<title>[\s\S]*?<\/title>/,"<title>"+esc(t.title)+" | Tech Workbench</title>").replace(/<meta name="description"[^>]*>/,'<meta name="description" content="'+esc(t.desc)+'">').replace('<meta charset="utf-8">','<meta charset="utf-8">\n<base href="../">\n<link rel="canonical" href="'+url+'">').replace("</head>",'<script type="application/ld+json">'+ld+"</script>\n</head>").replace('<script src="app.js">','<script>window.TOOL_ID="'+t.id+'"</script>\n<script src="app.js">').replace(/<main id="app">[\s\S]*?<\/main>/,'<main id="app"><div class="wrap page solo"><article><h1>'+esc(t.title)+"</h1><p>"+esc(t.desc)+"</p><p>This free tool runs in your browser. Please enable JavaScript to use it.</p></article></div></main>");
+fs.writeFileSync(path.join(__dirname,"t",t.id+".html"),h)});
+const urls=["",...TOOLS.map(t=>"t/"+t.id+".html"),"about.html","contact.html","privacy.html","terms.html"];
+fs.writeFileSync(path.join(__dirname,"sitemap.xml"),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>"<url><loc>"+SITE.tech+"/"+u+"</loc></url>").join("\n")+"\n</urlset>\n");
+console.log("Built",TOOLS.length,"tool pages and sitemap.xml");
+try{if(/YOUR-EMAIL/.test(fs.readFileSync(path.join(__dirname,"contact.html"),"utf8")))console.warn("\nREMINDER: replace YOUR-EMAIL@... in contact.html with a real email before applying to AdSense.\n")}catch(e){}

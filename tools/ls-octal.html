@@ -1,0 +1,17 @@
+---
+id: ls-octal
+group: Linux
+title: Permissions: ls -l and octal converter
+desc: Convert between rwxr-xr-- style permissions and octal modes like 754, with a plain-English explanation.
+type: custom
+---
+<div class="g"><div><label for="ls">Permission string (as shown by ls -l)</label><input id="ls" value="-rwxr-x---" autocomplete="off" spellcheck="false"></div><div><label for="oc">Octal mode</label><input id="oc" value="750" inputmode="numeric" autocomplete="off"></div></div><p class="err" id="le"></p><div id="lo"></div>
+<p class="d">Read = 4, write = 2, execute = 1. Add them for each of owner, group and others. For directories, execute means permission to enter.</p>
+<script>
+const sym=n=>"rwx".split("").map((c,i)=>n&(4>>i)?c:"-").join(""),NM=["Owner","Group","Others"];
+const show=n=>{$("lo").innerHTML="<table class='tt'><tr><th></th><th>Read</th><th>Write</th><th>Execute</th></tr>"+n.map((d,i)=>"<tr><td class='l'>"+NM[i]+" ("+d+")</td>"+[4,2,1].map(b=>"<td>"+(d&b?"yes":"-")+"</td>").join("")+"</tr>").join("")+"</table><p class='out'>chmod "+n.join("")+" file</p>"};
+$("ls").addEventListener("input",()=>{let s=$("ls").value.trim();if(s.length===10)s=s.slice(1);const e=$("le");e.textContent="";if(!/^[rwx-]{9}$/.test(s)){e.textContent="Use 9 characters of r, w, x and -, like rwxr-x---.";$("lo").innerHTML="";return}
+const n=[0,3,6].map(i=>[...s.slice(i,i+3)].reduce((t,c,j)=>t+(c==="-"?0:4>>j),0));$("oc").value=n.join("");show(n)});
+$("oc").addEventListener("input",()=>{const v=$("oc").value.trim(),e=$("le");e.textContent="";if(!/^[0-7]{3}$/.test(v)){e.textContent="Use three octal digits (0 to 7), like 755.";$("lo").innerHTML="";return}const n=[...v].map(Number);$("ls").value="-"+n.map(sym).join("");show(n)});
+$("oc").dispatchEvent(new Event("input"));
+</script>
