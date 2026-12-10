@@ -1,0 +1,24 @@
+// Quality and safety checks for the whole site.   Run:  node check.js   (the GitHub workflow runs it after every build)
+const fs=require("fs"),path=require("path"),vm=require("vm"),root=__dirname,errs=[],warns=[];
+const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.name.startsWith(".")||e.name==="node_modules"?[]:e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
+const files=walk(root),rel=f=>path.relative(root,f).replace(/\\/g,"/"),skip=r=>/^(tools|content)\//.test(r);
+const pages=files.filter(f=>f.endsWith(".html")&&!skip(rel(f))),titles={};
+pages.forEach(f=>{const r=rel(f),s=fs.readFileSync(f,"utf8"),w=/^write/.test(path.basename(f));
+ const t=(s.match(/<title>([\s\S]*?)<\/title>/)||[])[1];if(!t)errs.push(r+": missing <title>");else(titles[t]=titles[t]||[]).push(r);
+ if(!w&&!/<meta name="description" content="[^"]+"/.test(s))errs.push(r+": missing meta description");
+ if(!/<html lang="/.test(s))errs.push(r+": missing lang attribute");
+ if(!/Content-Security-Policy/.test(s))warns.push(r+": no Content-Security-Policy meta tag");
+ if(/http:\/\/(?!www\.w3\.org|www\.sitemaps\.org|schema\.org)/.test(s))warns.push(r+": contains an insecure http:// link");
+ if(/YOUR-EMAIL/.test(s))warns.push(r+": placeholder email still present (replace before applying for AdSense)");
+ const base=/<base href="\.\.\/">/.test(s)?root:path.dirname(f);
+ [...s.replace(/<base[^>]*>/,"").matchAll(/(?:href|src)="([^"]+)"/g)].forEach(m=>{let u=m[1];if(/^(https?:|\/\/|mailto:|#|data:|javascript:)/.test(u)||u.includes("${"))return;u=u.split("#")[0].split("?")[0];if(!u)return;
+  const p=u.startsWith("/")?path.join(root,u):path.join(base,u),ok=fs.existsSync(p)&&(fs.statSync(p).isFile()||fs.existsSync(path.join(p,"index.html")));if(!ok)errs.push(r+": broken link to "+m[1])})});
+Object.keys(titles).forEach(t=>{if(titles[t].length>1)warns.push("duplicate title '"+t.trim()+"' on: "+titles[t].join(", "))});
+files.filter(f=>f.endsWith(".js")).forEach(f=>{try{new vm.Script(fs.readFileSync(f,"utf8"),{filename:rel(f)})}catch(e){errs.push(rel(f)+": JavaScript syntax error: "+e.message)}});
+const map=fs.existsSync(path.join(root,"sitemap.xml"))?fs.readFileSync(path.join(root,"sitemap.xml"),"utf8"):"";if(!map)errs.push("sitemap.xml is missing");
+[...map.matchAll(/<loc>https?:\/\/[^/]+\/?([^<]*)<\/loc>/g)].forEach(m=>{const u=m[1]||"index.html";if(!fs.existsSync(path.join(root,u)))errs.push("sitemap.xml lists a missing page: "+u)});
+["robots.txt","ads.txt","404.html","CNAME","privacy.html","contact.html","about.html","terms.html"].forEach(n=>{if(!fs.existsSync(path.join(root,n)))errs.push("missing required file "+n)});
+if(/pub-X+/.test(fs.readFileSync(path.join(root,"ads.txt"),"utf8").replace(/^#.*$/gm,"")))warns.push("ads.txt still has the placeholder publisher id");
+console.log("Checked "+pages.length+" pages and "+files.filter(f=>f.endsWith(".js")).length+" scripts.");
+warns.forEach(w=>console.warn("  warning: "+w));errs.forEach(e=>console.error("  ERROR: "+e));
+console.log(errs.length?"\nFAILED with "+errs.length+" error(s).":"\nPASSED"+(warns.length?" with "+warns.length+" warning(s).":"."));process.exit(errs.length?1:0);

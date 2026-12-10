@@ -99,3 +99,29 @@ h2.sec{display:flex;align-items:center;gap:.6rem}h2.sec::before{content:"";flex:
 .term pre.cs{min-height:11rem;max-height:15rem;overflow:auto;white-space:pre-wrap;margin:0}.term pre.cs::after{content:none}
 
 @media(max-width:860px){.mast{flex-wrap:wrap}.search{display:block;order:5;flex:1 1 100%}.search input{width:100%}#sr{left:0;right:auto}}
+
+/* ===================== v4 design refresh ===================== */
+:root{--r:14px;--sh:0 1px 2px #0b1f3a12,0 10px 26px -14px #0b1f3a40}
+:root:not([data-theme=dark]){--bg:#f6f8fb;--card:#fff;--line:#dae1ea;--code:#e9eef5;--in:#eef2f8;--mute:#536170}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b121b;--card:#121c28;--ink:#e8eef5;--mute:#9fb0c0;--line:#243242;--code:#0a1119;--in:#0e1722}}
+:root[data-theme=dark]{--bg:#0b121b;--card:#121c28;--ink:#e8eef5;--mute:#9fb0c0;--line:#243242;--code:#0a1119;--in:#0e1722}
+html[data-site=learn]{--lime:#ffc857;--acc:#3f37c9;--cobalt:#3f37c9;--clay:#e4572e}
+html[data-site=tech]{--lime:#4fe3c1;--acc:#0b7a75;--cobalt:#0b7a75;--clay:#f08a24}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light])[data-site=learn]{--acc:#aaa5ff;--cobalt:#aaa5ff}:root:not([data-theme=light])[data-site=tech]{--acc:#5eead4;--cobalt:#5eead4}}
+:root[data-theme=dark][data-site=learn]{--acc:#aaa5ff;--cobalt:#aaa5ff}:root[data-theme=dark][data-site=tech]{--acc:#5eead4;--cobalt:#5eead4}
+:root[data-theme=light][data-site=learn]{--acc:#3f37c9;--cobalt:#3f37c9}:root[data-theme=light][data-site=tech]{--acc:#0b7a75;--cobalt:#0b7a75}
+body{font-size:1.0625rem;line-height:1.7;-webkit-font-smoothing:antialiased}h1,h2,h3{text-wrap:balance;letter-spacing:-.01em}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:1rem;top:1rem;z-index:100;background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:700}
+.mast{box-shadow:0 1px 0 var(--line)}.brand b{color:var(--acc)}.menu a[aria-current=page]{background:var(--code);font-weight:700}.xlink.always{display:inline-block!important}
+.card,.tool,.quiz,.wg,.check,.stats div{border-radius:var(--r);box-shadow:var(--sh)}.card{border-top-width:4px}.card h3{margin-top:.1rem}
+.card .lk a{display:block;padding:.12rem 0}.card .lk .tp{padding:.5rem 0 .1rem}
+.path{list-style:none;margin:1rem 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:.8rem;counter-reset:s}
+.path a{display:flex;gap:.8rem;align-items:flex-start;height:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.9rem 1rem;text-decoration:none;color:var(--ink);box-shadow:var(--sh);transition:transform .15s}.path a:hover{transform:translateY(-3px);border-color:var(--acc)}
+.path b{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--lime);color:#101820;display:grid;place-items:center;font-weight:800}.path strong{display:block;line-height:1.25}.path small{display:block;color:var(--mute);line-height:1.35;margin-top:.15rem}
+.resume{display:block;margin:1rem 0;padding:.8rem 1.1rem;border:2px dashed var(--acc);border-radius:var(--r);color:var(--ink);text-decoration:none;background:var(--card)}.resume:hover{background:var(--code)}
+.about{margin-top:2.5rem;padding-top:1.2rem;border-top:1px solid var(--line);max-width:48rem}.about h2{font-size:1.3rem;margin:.2rem 0}.about h3{font-size:1.05rem;margin:1rem 0 .2rem;border:0;padding:0}
+.totop{position:fixed;right:1rem;bottom:1rem;z-index:40;width:2.8rem;height:2.8rem;border-radius:50%;border:2px solid var(--ink);background:var(--lime);color:#101820;font-size:1.2rem;font-weight:800;cursor:pointer;box-shadow:var(--sh);display:none}.totop.show{display:block}
+footer{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem 1.3rem;padding:2rem 1rem}footer p{flex-basis:100%;margin:.3rem 0}footer a{margin:0;text-decoration:none}footer a:hover{color:var(--acc);text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:860px){.page.solo,.wrap{padding-left:1rem;padding-right:1rem}}
+@media print{.mast,footer,aside,.pn,.totop,.quiz,#dn,.lang,.search,.skip{display:none!important}body{background:#fff;color:#000}.page{display:block!important}a{color:#000}}

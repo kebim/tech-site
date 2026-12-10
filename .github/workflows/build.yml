@@ -2,7 +2,7 @@ name: Build tools
 on:
   push:
     branches: [main]
-    paths: ["tools/**", "build.js", "custom-tools.js", "content.js", "index.html"]
+    paths: ["tools/**", "build.js", "custom-tools.js", "content.js", "index.html", "check.js", "style.css", "boot.js", "about-text.js"]
 permissions:
   contents: write
 jobs:
@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: 20
       - run: node build.js
+      - run: node check.js
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
